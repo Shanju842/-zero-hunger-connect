@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero Hunger Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a3a2a;
+    --leaf: #2d6a4f;
+    --lime: #74c69d;
+    --gold: #f4a261;
+    --amber: #e76f51;
+    --cream: #fefae0;
+    --dark: #0d1f17;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--cream); overflow-x: hidden; cursor: none; }
+
+  .cursor { width: 14px; height: 14px; background: var(--lime); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; mix-blend-mode: difference; }
+  .cursor-ring { width: 40px; height: 40px; border: 2px solid var(--lime); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; opacity: 0.5; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; width: 100%; z-index: 100; padding: 1.2rem 3rem; display: flex; align-items: center; justify-content: space-between; background: rgba(13,31,23,0.9); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(116,198,157,0.12); }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--lime); }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--cream); text-decoration: none; font-size: 0.9rem; font-weight: 500; opacity: 0.65; transition: opacity 0.2s, color 0.2s; }
+  .nav-links a:hover { opacity: 1; color: var(--lime); }
+  .nav-cta { background: var(--lime); color: var(--dark); padding: 0.6rem 1.5rem; border-radius: 100px; font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: all 0.2s; }
+  .nav-cta:hover { background: var(--gold); transform: scale(1.04); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; padding: 8rem 3rem 4rem; position: relative; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 70% at 70% 50%, rgba(45,106,79,0.3) 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 5% 80%, rgba(244,162,97,0.1) 0%, transparent 60%), var(--dark); }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(116,198,157,0.1); border: 1px solid rgba(116,198,157,0.28); padding: 0.4rem 1rem; border-radius: 100px; font-size: 0.8rem; font-weight: 500; color: var(--lime); margin-bottom: 2rem; animation: fadeUp 0.8s ease both; }
+  .dot { width: 6px; height: 6px; background: var(--lime); border-radius: 50%; animation: pulse 2s infinite; flex-shrink: 0; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 5.5vw, 5rem); line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 1.5rem; animation: fadeUp 0.8s 0.1s ease both; }
+  .hero h1 .accent { color: var(--lime); }
+  .hero h1 .accent2 { color: var(--gold); }
+  .hero p { font-size: 1.1rem; line-height: 1.75; color: rgba(254,250,224,0.65); max-width: 500px; margin-bottom: 2.5rem; font-weight: 300; animation: fadeUp 0.8s 0.2s ease both; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeUp 0.8s 0.3s ease both; }
+
+  /* Hero image mosaic */
+  .hero-mosaic { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 200px 160px 200px; gap: 12px; animation: fadeUp 0.9s 0.4s ease both; }
+  .mosaic-img { border-radius: 16px; overflow: hidden; position: relative; }
+  .mosaic-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .mosaic-img:hover img { transform: scale(1.06); }
+  .mosaic-img.tall { grid-row: span 2; }
+  .mosaic-img.wide { grid-column: span 2; }
+  .mosaic-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,31,23,0.5), transparent); }
+
+  /* Buttons */
+  .btn-primary { background: var(--lime); color: var(--dark); padding: 0.85rem 2rem; border-radius: 100px; font-weight: 600; font-size: 0.95rem; text-decoration: none; border: none; cursor: none; transition: all 0.25s; display: inline-flex; align-items: center; gap: 0.5rem; }
+  .btn-primary:hover { background: var(--gold); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(244,162,97,0.35); }
+  .btn-secondary { background: transparent; color: var(--cream); padding: 0.85rem 2rem; border-radius: 100px; font-weight: 500; font-size: 0.95rem; text-decoration: none; border: 1px solid rgba(254,250,224,0.22); cursor: none; transition: all 0.25s; }
+  .btn-secondary:hover { border-color: var(--lime); color: var(--lime); }
+
+  /* STATS */
+  .stats-bar { background: rgba(45,106,79,0.18); border-top: 1px solid rgba(116,198,157,0.12); border-bottom: 1px solid rgba(116,198,157,0.12); padding: 2rem 3rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2.4rem; color: var(--lime); display: block; }
+  .stat-label { font-size: 0.82rem; color: rgba(254,250,224,0.55); margin-top: 0.2rem; }
+
+  /* SECTIONS */
+  section { padding: 6rem 3rem; }
+  .section-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lime); margin-bottom: 1rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3.5vw, 2.8rem); line-height: 1.15; margin-bottom: 1rem; }
+  .section-sub { font-size: 1rem; color: rgba(254,250,224,0.58); max-width: 500px; line-height: 1.72; margin-bottom: 3rem; }
+
+  /* HOW IT WORKS */
+  .how { background: rgba(13,31,23,0.5); }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .step-card { background: rgba(45,106,79,0.1); border: 1px solid rgba(116,198,157,0.14); border-radius: 20px; padding: 2rem; position: relative; transition: all 0.3s; overflow: hidden; }
+  .step-card:hover { transform: translateY(-5px); border-color: rgba(116,198,157,0.38); }
+  .step-num { font-family: 'Playfair Display', serif; font-size: 4rem; color: rgba(116,198,157,0.12); position: absolute; top: 0.8rem; right: 1.2rem; line-height: 1; }
+  .step-icon-img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; margin-bottom: 1rem; }
+  .step-card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .step-card p { font-size: 0.88rem; color: rgba(254,250,224,0.58); line-height: 1.6; }
+
+  /* INNOVATIONS */
+  .innovations { background: var(--dark); }
+  .inno-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+  .inno-card { border-radius: 24px; padding: 2.5rem; transition: transform 0.3s; overflow: hidden; }
+  .inno-card:hover { transform: translateY(-4px); }
+  .inno-alert { background: linear-gradient(135deg, #0d2d1a, #1a4a2a); border: 1px solid rgba(116,198,157,0.28); }
+  .inno-timer { background: linear-gradient(135deg, #2d1a0d, #4a2a0d); border: 1px solid rgba(244,162,97,0.28); }
+  .inno-emotion { background: linear-gradient(135deg, #1a0d2d, #2a1a4a); border: 1px solid rgba(180,150,255,0.28); grid-column: 1 / -1; }
+  .inno-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+  .inno-alert .inno-label { color: var(--lime); }
+  .inno-timer .inno-label { color: var(--gold); }
+  .inno-emotion .inno-label { color: #c4a7ff; }
+  .inno-card h3 { font-family: 'Playfair Display', serif; font-size: 1.55rem; margin-bottom: 0.7rem; }
+  .inno-card > p { font-size: 0.88rem; color: rgba(254,250,224,0.62); line-height: 1.7; margin-bottom: 1.5rem; }
+
+  /* Alert demo */
+  .alert-demo { background: rgba(0,0,0,0.28); border-radius: 14px; padding: 0.9rem 1.1rem; display: flex; align-items: center; gap: 1rem; border: 1px solid rgba(116,198,157,0.18); animation: alertPulse 3s ease-in-out infinite; }
+  .alert-food-img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+  .alert-info { flex: 1; min-width: 0; }
+  .alert-title { font-weight: 600; font-size: 0.88rem; }
+  .alert-sub { font-size: 0.75rem; color: rgba(254,250,224,0.55); margin-top: 0.15rem; }
+  .alert-btn { background: var(--lime); color: var(--dark); padding: 0.4rem 1rem; border-radius: 100px; font-size: 0.8rem; font-weight: 600; border: none; cursor: pointer; white-space: nowrap; transition: background 0.2s; flex-shrink: 0; }
+  .alert-btn:hover { background: var(--gold); }
+  .volunteer-count { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.78rem; color: rgba(254,250,224,0.48); }
+  .vol-dots { display: flex; gap: -2px; }
+  .vol-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #0d2d1a; overflow: hidden; margin-left: -4px; }
+  .vol-dot:first-child { margin-left: 0; }
+  .vol-dot img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Timer */
+  .timer-display { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+  .timer-block { background: rgba(0,0,0,0.28); border: 1px solid rgba(244,162,97,0.18); border-radius: 10px; padding: 0.7rem 1rem; text-align: center; min-width: 58px; }
+  .timer-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); display: block; line-height: 1; }
+  .timer-label-sm { font-size: 0.62rem; color: rgba(254,250,224,0.45); margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .timer-bar { height: 5px; background: rgba(244,162,97,0.12); border-radius: 100px; overflow: hidden; }
+  .timer-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--amber)); border-radius: 100px; width: 72%; transition: width 1s linear; }
+  .food-item-preview { display: flex; align-items: center; gap: 0.9rem; margin-top: 1rem; padding: 0.8rem 1rem; background: rgba(0,0,0,0.22); border-radius: 12px; border: 1px solid rgba(244,162,97,0.12); }
+  .food-preview-img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+  .food-item-info { flex: 1; }
+  .food-item-name { font-weight: 600; font-size: 0.88rem; }
+  .food-item-location { font-size: 0.76rem; color: rgba(254,250,224,0.48); margin-top: 0.15rem; }
+  .food-urgency { font-size: 0.7rem; padding: 0.25rem 0.6rem; border-radius: 100px; background: rgba(231,111,81,0.22); color: var(--amber); font-weight: 600; white-space: nowrap; border: 1px solid rgba(231,111,81,0.3); }
+
+  /* Emotion Wall */
+  .impact-emotion-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .emotion-card { background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 1rem 0.5rem; text-align: center; transition: all 0.3s; cursor: pointer; overflow: hidden; }
+  .emotion-card:hover, .emotion-card.active { background: rgba(196,167,255,0.1); border-color: rgba(196,167,255,0.28); transform: translateY(-3px); }
+  .emotion-img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin: 0 auto 0.6rem; display: block; border: 2px solid rgba(255,255,255,0.1); }
+  .emotion-card.active .emotion-img { border-color: #c4a7ff; }
+  .emotion-name { font-size: 0.72rem; color: rgba(254,250,224,0.6); }
+  .emotion-count { font-size: 0.8rem; color: #c4a7ff; font-weight: 600; margin-top: 0.2rem; }
+  .impact-message { background: rgba(196,167,255,0.07); border: 1px solid rgba(196,167,255,0.18); border-radius: 14px; padding: 1.25rem 1.5rem; font-size: 0.98rem; line-height: 1.65; color: rgba(254,250,224,0.82); font-style: italic; transition: opacity 0.3s; }
+
+  /* LISTINGS */
+  .listings { background: rgba(13,31,23,0.55); }
+  .listing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .listing-card { background: rgba(45,106,79,0.1); border: 1px solid rgba(116,198,157,0.14); border-radius: 20px; overflow: hidden; transition: all 0.3s; }
+  .listing-card:hover { transform: translateY(-4px); border-color: rgba(116,198,157,0.32); }
+  .listing-img-wrap { height: 180px; overflow: hidden; position: relative; }
+  .listing-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+  .listing-card:hover .listing-img-wrap img { transform: scale(1.06); }
+  .listing-img-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,31,23,0.75) 0%, transparent 55%); }
+  .listing-badge { position: absolute; top: 0.75rem; left: 0.75rem; background: rgba(13,31,23,0.75); backdrop-filter: blur(8px); border: 1px solid rgba(116,198,157,0.25); border-radius: 100px; padding: 0.3rem 0.75rem; font-size: 0.72rem; font-weight: 600; color: var(--lime); }
+  .listing-body { padding: 1.25rem 1.5rem; }
+  .listing-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.2rem; }
+  .listing-source { font-size: 0.78rem; color: rgba(254,250,224,0.48); margin-bottom: 0.75rem; }
+  .listing-meta { display: flex; gap: 1rem; margin-bottom: 0.85rem; font-size: 0.78rem; color: rgba(254,250,224,0.55); }
+  .listing-timer-mini { font-size: 0.76rem; font-weight: 600; padding: 0.28rem 0.7rem; border-radius: 100px; background: rgba(244,162,97,0.12); color: var(--gold); display: inline-flex; align-items: center; gap: 0.3rem; margin-bottom: 1rem; }
+  .listing-footer { display: flex; gap: 0.75rem; padding: 0 1.5rem 1.5rem; }
+  .btn-claim { flex: 1; background: var(--lime); color: var(--dark); border: none; padding: 0.65rem; border-radius: 100px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .btn-claim:hover { background: var(--gold); }
+  .btn-alert-sm { background: rgba(116,198,157,0.08); color: var(--lime); border: 1px solid rgba(116,198,157,0.22); padding: 0.65rem 0.9rem; border-radius: 100px; font-size: 0.82rem; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .btn-alert-sm:hover { background: rgba(116,198,157,0.18); }
+
+  /* SHARE FORM */
+  .share-section { background: var(--dark); }
+  .share-container { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; max-width: 1100px; margin: 0 auto; }
+  .share-form { background: rgba(45,106,79,0.08); border: 1px solid rgba(116,198,157,0.18); border-radius: 24px; padding: 2.5rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--lime); margin-bottom: 0.38rem; text-transform: uppercase; letter-spacing: 0.07em; }
+  .form-input, .form-select, .form-textarea { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(116,198,157,0.18); border-radius: 10px; padding: 0.72rem 1rem; color: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; transition: border-color 0.2s; outline: none; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--lime); background: rgba(116,198,157,0.04); }
+  .form-select option { background: var(--forest); }
+  .form-textarea { resize: vertical; min-height: 88px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .share-perks { margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+  .perk { display: flex; align-items: center; gap: 1rem; }
+  .perk-icon { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+  .perk-title { font-weight: 600; font-size: 0.92rem; }
+  .perk-sub { font-size: 0.8rem; color: rgba(254,250,224,0.48); margin-top: 0.1rem; }
+
+  /* IMPACT */
+  .impact-section { background: rgba(13,31,23,0.65); text-align: center; }
+  .impact-numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 3rem auto; max-width: 700px; }
+  .impact-num-card { background: rgba(45,106,79,0.12); border: 1px solid rgba(116,198,157,0.18); border-radius: 20px; padding: 2rem; }
+  .impact-big { font-family: 'Playfair Display', serif; font-size: 3.2rem; color: var(--lime); display: block; line-height: 1; }
+  .impact-big.amber { color: var(--gold); }
+  .impact-big.purple { color: #c4a7ff; }
+  .impact-desc { font-size: 0.83rem; color: rgba(254,250,224,0.55); margin-top: 0.5rem; }
+  .impact-story { background: rgba(45,106,79,0.08); border: 1px solid rgba(116,198,157,0.18); border-radius: 20px; padding: 2rem; max-width: 600px; margin: 0 auto; text-align: left; }
+  .story-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lime); margin-bottom: 1rem; }
+  .story-quote { font-size: 0.98rem; line-height: 1.72; color: rgba(254,250,224,0.78); font-style: italic; margin-bottom: 1.2rem; }
+  .story-author { display: flex; align-items: center; gap: 0.75rem; }
+  .author-img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--leaf); }
+  .author-name { font-weight: 600; font-size: 0.88rem; }
+  .author-org { font-size: 0.75rem; color: rgba(254,250,224,0.45); margin-top: 0.1rem; }
+
+  /* FOOTER */
+  footer { background: rgba(8,20,13,0.98); border-top: 1px solid rgba(116,198,157,0.1); padding: 3rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--lime); }
+  .footer-logo span { color: var(--gold); }
+  .footer-tagline { font-size: 0.82rem; color: rgba(254,250,224,0.38); margin-top: 0.3rem; }
+  .footer-links { display: flex; gap: 2rem; list-style: none; }
+  .footer-links a { color: rgba(254,250,224,0.45); text-decoration: none; font-size: 0.84rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--lime); }
+  .footer-copy { font-size: 0.76rem; color: rgba(254,250,224,0.28); }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.72); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: #0d2a1c; border: 1px solid rgba(116,198,157,0.28); border-radius: 24px; padding: 2.5rem; max-width: 460px; width: 90%; transform: translateY(20px); transition: transform 0.3s; position: relative; }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close { position: absolute; top: 1.25rem; right: 1.25rem; background: none; border: none; color: rgba(254,250,224,0.38); font-size: 1.4rem; cursor: pointer; transition: color 0.2s; line-height: 1; }
+  .modal-close:hover { color: var(--cream); }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.7rem; margin-bottom: 0.4rem; }
+  .modal > p { color: rgba(254,250,224,0.55); font-size: 0.88rem; margin-bottom: 1.5rem; }
+  .modal-success { text-align: center; padding: 1.5rem 0; }
+  .modal-success-img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto 1rem; display: block; border: 3px solid var(--lime); }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 2rem; right: 2rem; background: #0d2a1c; border: 1px solid rgba(116,198,157,0.28); border-radius: 14px; padding: 1rem 1.4rem; display: flex; align-items: center; gap: 0.8rem; z-index: 2000; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275); max-width: 300px; }
+  .toast.show { transform: translateX(0); }
+  .toast-food-img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+  .toast-text { font-size: 0.87rem; }
+  .toast-text strong { color: var(--lime); display: block; font-size: 0.92rem; margin-bottom: 0.1rem; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.6); } }
+  @keyframes alertPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(116,198,157,0); } 50% { box-shadow: 0 0 0 8px rgba(116,198,157,0.07); } }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-mosaic { display: none; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .inno-grid { grid-template-columns: 1fr; }
+    .inno-emotion { grid-column: 1; }
+    .share-container { grid-template-columns: 1fr; gap: 2rem; }
+    .impact-numbers { grid-template-columns: 1fr; max-width: 320px; }
+    .stats-bar { grid-template-columns: repeat(2,1fr); }
+    .impact-emotion-grid { grid-template-columns: repeat(3,1fr); }
+    footer { flex-direction: column; text-align: center; }
+    .footer-links { justify-content: center; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="claimModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent">
+      <h2>Claim this Food</h2>
+      <p>Fill in your details and we'll notify the donor to arrange pickup.</p>
+      <div class="form-group"><label class="form-label">Your Name</label><input class="form-input" type="text" placeholder="NGO / Volunteer name"></div>
+      <div class="form-group"><label class="form-label">Contact Number</label><input class="form-input" type="tel" placeholder="+91 00000 00000"></div>
+      <div class="form-group"><label class="form-label">Organisation Type</label>
+        <select class="form-select"><option>NGO</option><option>Individual Volunteer</option><option>Community Kitchen</option><option>Food Bank</option></select>
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="submitClaim()">Confirm Claim</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <img class="toast-food-img" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=80&q=80" alt="food" id="toastImg">
+  <div class="toast-text" id="toastText"><strong>Volunteer Alert Sent!</strong>3 nearby volunteers have been notified</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Zero<span>Hunger</span> Connect</div>
+  <ul class="nav-links">
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#available">Available Food</a></li>
+    <li><a href="#share">Share Food</a></li>
+    <li><a href="#impact">Impact</a></li>
+  </ul>
+  <a href="#share" class="nav-cta">Share Surplus Food</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span>Live &mdash; 127 meals available near you</div>
+    <h1>Food Saved.<br><span class="accent">Hunger</span> <span class="accent2">Ended.</span></h1>
+    <p>Connecting surplus food from restaurants and events to NGOs and volunteers who need it most — in real time, before it goes to waste.</p>
+    <div class="hero-actions">
+      <a href="#share" class="btn-primary">Share Surplus Food</a>
+      <a href="#available" class="btn-secondary">Find Food Near Me</a>
+    </div>
+  </div>
+  <div class="hero-mosaic">
+    <div class="mosaic-img tall">
+      <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&q=80" alt="Biryani">
+      <div class="mosaic-overlay"></div>
+    </div>
+    <div class="mosaic-img">
+      <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&q=80" alt="Salad">
+      <div class="mosaic-overlay"></div>
+    </div>
+    <div class="mosaic-img">
+      <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=300&q=80" alt="Bread">
+      <div class="mosaic-overlay"></div>
+    </div>
+    <div class="mosaic-img wide">
+      <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=500&q=80" alt="Food feast">
+      <div class="mosaic-overlay"></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item"><span class="stat-num">12,847</span><div class="stat-label">Meals Saved</div></div>
+  <div class="stat-item"><span class="stat-num">348</span><div class="stat-label">Active Donors</div></div>
+  <div class="stat-item"><span class="stat-num">91</span><div class="stat-label">Partner NGOs</div></div>
+  <div class="stat-item"><span class="stat-num">5,210 kg</span><div class="stat-label">Food Waste Prevented</div></div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="section-tag">Process</div>
+  <h2 class="section-title">From surplus to smiles<br>in minutes</h2>
+  <p class="section-sub">A simple 4-step process connects food donors with those in need — powered by real-time alerts and expiry tracking.</p>
+  <div class="steps">
+    <div class="step-card">
+      <span class="step-num">01</span>
+      <img class="step-icon-img" src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=100&q=80" alt="List food">
+      <h3>List your Surplus</h3>
+      <p>Restaurants, events, or households post leftover food with quantity, location, and expiry time.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-num">02</span>
+      <img class="step-icon-img" src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=100&q=80" alt="Alert">
+      <h3>Instant Alert Sent</h3>
+      <p>Nearby NGOs and volunteers receive instant push notifications about available food.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-num">03</span>
+      <img class="step-icon-img" src="https://images.unsplash.com/photo-1593113598332-cd288d649433?w=100&q=80" alt="Pickup">
+      <h3>Quick Pickup</h3>
+      <p>A volunteer claims the food and arranges pickup before the expiry timer runs out.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-num">04</span>
+      <img class="step-icon-img" src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=100&q=80" alt="Impact">
+      <h3>Impact Recorded</h3>
+      <p>Every successful rescue updates your impact score and adds to the community emotion wall.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INNOVATION FEATURES -->
+<section class="innovations" id="features">
+  <div class="section-tag">Innovation</div>
+  <h2 class="section-title">Three features that make<br>us different</h2>
+  <p class="section-sub">Built with urgency, empathy, and transparency at the core.</p>
+  <div class="inno-grid">
+
+    <!-- Volunteer Alert -->
+    <div class="inno-card inno-alert">
+      <div class="inno-label">Instant Volunteer Alert System</div>
+      <h3>Real-time SOS for Food</h3>
+      <p>The moment food is listed, our system pings every nearby volunteer and NGO within 5km — via SMS, push notification, and in-app alert. No delay, no waste.</p>
+      <div class="alert-demo">
+        <img class="alert-food-img" src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=100&q=80" alt="Biryani">
+        <div class="alert-info">
+          <div class="alert-title">25 portions of Biryani available!</div>
+          <div class="alert-sub">Spice Garden, MG Road &middot; 0.8 km away</div>
+        </div>
+        <button class="alert-btn" onclick="showToast()">Claim</button>
+      </div>
+      <div class="volunteer-count">
+        <div class="vol-dots">
+          <div class="vol-dot"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=60&q=80" alt="v"></div>
+          <div class="vol-dot"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=60&q=80" alt="v"></div>
+          <div class="vol-dot"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=60&q=80" alt="v"></div>
+        </div>
+        <span>3 volunteers notified &middot; 1 responding</span>
+      </div>
+    </div>
+
+    <!-- Expiry Timer -->
+    <div class="inno-card inno-timer">
+      <div class="inno-label">Expiry Timer</div>
+      <h3>Race Against Waste</h3>
+      <p>Every food listing shows a live countdown. As time ticks down, urgency increases — driving faster collection and zero waste.</p>
+      <div class="timer-display">
+        <div class="timer-block"><span class="timer-num" id="t-hr">02</span><div class="timer-label-sm">Hours</div></div>
+        <div class="timer-block"><span class="timer-num" id="t-min">34</span><div class="timer-label-sm">Mins</div></div>
+        <div class="timer-block"><span class="timer-num" id="t-sec">00</span><div class="timer-label-sm">Secs</div></div>
+      </div>
+      <div class="timer-bar"><div class="timer-bar-fill" id="timerBar"></div></div>
+      <div class="food-item-preview">
+        <img class="food-preview-img" src="https://images.unsplash.com/photo-1574484284002-952d92456975?w=100&q=80" alt="Dal">
+        <div class="food-item-info">
+          <div class="food-item-name">Dal &amp; Chapati (40 servings)</div>
+          <div class="food-item-location">Annapurna Hotel, Koramangala</div>
+        </div>
+        <span class="food-urgency">Urgent</span>
+      </div>
+    </div>
+
+    <!-- Impact Emotion -->
+    <div class="inno-card inno-emotion">
+      <div class="inno-label">Impact Emotion Wall</div>
+      <h3>Feel the Change You're Making</h3>
+      <p>Recipients and volunteers share how a meal made them feel. Every face is real, every number is a life touched — making your impact tangible and deeply human.</p>
+      <div class="impact-emotion-grid">
+        <div class="emotion-card active" onclick="showEmotion(0)">
+          <img class="emotion-img" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=120&q=80" alt="Relieved">
+          <div class="emotion-name">Relieved</div><div class="emotion-count">3.2k</div>
+        </div>
+        <div class="emotion-card" onclick="showEmotion(1)">
+          <img class="emotion-img" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120&q=80" alt="Grateful">
+          <div class="emotion-name">Grateful</div><div class="emotion-count">5.8k</div>
+        </div>
+        <div class="emotion-card" onclick="showEmotion(2)">
+          <img class="emotion-img" src="https://images.unsplash.com/photo-1607746882042-944635dfe10e?w=120&q=80" alt="Empowered">
+          <div class="emotion-name">Empowered</div><div class="emotion-count">2.1k</div>
+        </div>
+        <div class="emotion-card" onclick="showEmotion(3)">
+          <img class="emotion-img" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&q=80" alt="Hopeful">
+          <div class="emotion-name">Hopeful</div><div class="emotion-count">4.4k</div>
+        </div>
+        <div class="emotion-card" onclick="showEmotion(4)">
+          <img class="emotion-img" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=120&q=80" alt="Loved">
+          <div class="emotion-name">Loved</div><div class="emotion-count">6.7k</div>
+        </div>
+      </div>
+      <div class="impact-message" id="emotionMessage">"I hadn't eaten in two days. When the volunteer arrived with hot food, I just broke down. This meal wasn't just food — it was hope." — Ravi, Chennai</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- AVAILABLE FOOD -->
+<section class="listings" id="available">
+  <div class="section-tag">Live Listings</div>
+  <h2 class="section-title">Food available now</h2>
+  <p class="section-sub">Real-time surplus food near you. Claim before the timer runs out.</p>
+  <div class="listing-grid">
+
+    <div class="listing-card">
+      <div class="listing-img-wrap">
+        <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=500&q=80" alt="Biryani">
+        <div class="listing-img-overlay"></div>
+        <span class="listing-badge">30 portions</span>
+      </div>
+      <div class="listing-body">
+        <div class="listing-title">Chicken Biryani</div>
+        <div class="listing-source">Spice Garden Restaurant &middot; 0.8 km</div>
+        <div class="listing-timer-mini">Expires in 1h 45m</div>
+      </div>
+      <div class="listing-footer">
+        <button class="btn-claim" onclick="openModal()">Claim Food</button>
+        <button class="btn-alert-sm" onclick="showToast()">Alert</button>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="listing-img-wrap">
+        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80" alt="Salad">
+        <div class="listing-img-overlay"></div>
+        <span class="listing-badge">15 portions</span>
+      </div>
+      <div class="listing-body">
+        <div class="listing-title">Mixed Salad &amp; Bread</div>
+        <div class="listing-source">The Greenery Café &middot; 1.2 km</div>
+        <div class="listing-timer-mini" style="background:rgba(231,111,81,0.12);color:var(--amber)">Expires in 0h 30m — Urgent</div>
+      </div>
+      <div class="listing-footer">
+        <button class="btn-claim" onclick="openModal()">Claim Food</button>
+        <button class="btn-alert-sm" onclick="showToast()">Alert</button>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="listing-img-wrap">
+        <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=500&q=80" alt="Feast">
+        <div class="listing-img-overlay"></div>
+        <span class="listing-badge">200+ portions</span>
+      </div>
+      <div class="listing-body">
+        <div class="listing-title">Wedding Feast Leftovers</div>
+        <div class="listing-source">Celebration Hall, Jayanagar &middot; 2.5 km</div>
+        <div class="listing-timer-mini">Expires in 3h 20m</div>
+      </div>
+      <div class="listing-footer">
+        <button class="btn-claim" onclick="openModal()">Claim Food</button>
+        <button class="btn-alert-sm" onclick="showToast()">Alert</button>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="listing-img-wrap">
+        <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500&q=80" alt="Bread">
+        <div class="listing-img-overlay"></div>
+        <span class="listing-badge">50 items</span>
+      </div>
+      <div class="listing-body">
+        <div class="listing-title">Fresh Baked Bread &amp; Pastries</div>
+        <div class="listing-source">Sunrise Bakery &middot; 0.4 km</div>
+        <div class="listing-timer-mini">Expires in 2h 10m</div>
+      </div>
+      <div class="listing-footer">
+        <button class="btn-claim" onclick="openModal()">Claim Food</button>
+        <button class="btn-alert-sm" onclick="showToast()">Alert</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SHARE FOOD -->
+<section class="share-section" id="share">
+  <div class="share-container">
+    <div>
+      <div class="section-tag">Share Food</div>
+      <h2 class="section-title">Have surplus food?<br>List it now.</h2>
+      <p class="section-sub">Takes less than 2 minutes. Your listing instantly alerts volunteers nearby who can collect and distribute it before it goes to waste.</p>
+      <div class="share-perks">
+        <div class="perk">
+          <img class="perk-icon" src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=80&q=80" alt="Alert">
+          <div><div class="perk-title">Instant volunteer alert</div><div class="perk-sub">Volunteers notified the second you post</div></div>
+        </div>
+        <div class="perk">
+          <img class="perk-icon" src="https://images.unsplash.com/photo-1495364141860-b0d03eccd065?w=80&q=80" alt="Timer">
+          <div><div class="perk-title">Expiry tracking built-in</div><div class="perk-sub">Set your time window, we do the rest</div></div>
+        </div>
+        <div class="perk">
+          <img class="perk-icon" src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=80&q=80" alt="Impact">
+          <div><div class="perk-title">See your real impact</div><div class="perk-sub">Get genuine feedback from those you helped</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="share-form">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.45rem;margin-bottom:1.5rem">List Surplus Food</h3>
+      <div class="form-group"><label class="form-label">Food Type / Name</label><input class="form-input" type="text" placeholder="e.g. Rice, Biryani, Bread..."></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Quantity (servings)</label><input class="form-input" type="number" placeholder="e.g. 50"></div>
+        <div class="form-group"><label class="form-label">Category</label>
+          <select class="form-select"><option>Cooked Meal</option><option>Bakery Items</option><option>Fruits &amp; Veg</option><option>Packaged Food</option><option>Event Surplus</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Pickup Location</label><input class="form-input" type="text" placeholder="Address or landmark"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Available From</label><input class="form-input" type="time"></div>
+        <div class="form-group"><label class="form-label">Expires By</label><input class="form-input" type="time"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Additional Notes</label><textarea class="form-textarea" placeholder="Dietary info, allergens, contact details..."></textarea></div>
+      <button class="btn-primary" style="width:100%;justify-content:center" onclick="submitForm()">Post &amp; Alert Volunteers</button>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="impact-section" id="impact">
+  <div class="section-tag">Our Impact</div>
+  <h2 class="section-title">Numbers that matter</h2>
+  <p class="section-sub" style="margin:0 auto 0">Every meal saved is a story of kindness, community, and change.</p>
+  <div class="impact-numbers">
+    <div class="impact-num-card"><span class="impact-big" id="c1">0</span><div class="impact-desc">Meals Rescued</div></div>
+    <div class="impact-num-card"><span class="impact-big amber" id="c2">0</span><div class="impact-desc">kg Food Saved</div></div>
+    <div class="impact-num-card"><span class="impact-big purple" id="c3">0</span><div class="impact-desc">Lives Touched</div></div>
+  </div>
+  <div class="impact-story">
+    <div class="story-tag">Latest Impact Story</div>
+    <p class="story-quote">"Because of Zero Hunger Connect, our shelter fed 60 children last Sunday from what would have been thrown away at a wedding. These children smiled for the first time in days."</p>
+    <div class="story-author">
+      <img class="author-img" src="https://images.unsplash.com/photo-1607746882042-944635dfe10e?w=80&q=80" alt="Meena">
+      <div><div class="author-name">Meena Krishnan</div><div class="author-org">Director, Asha Shelter NGO &middot; Bangalore</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Zero<span>Hunger</span> Connect</div>
+    <div class="footer-tagline">Food saved. Lives changed. Hunger ended.</div>
+  </div>
+  <ul class="footer-links">
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#available">Find Food</a></li>
+    <li><a href="#share">Share Food</a></li>
+    <li><a href="#impact">Impact</a></li>
+  </ul>
+  <div class="footer-copy">&copy; 2025 Zero Hunger Connect. All rights reserved.</div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => {
+    mx=e.clientX; my=e.clientY;
+    cursor.style.transform=`translate(${mx-7}px,${my-7}px)`;
+  });
+  (function animRing(){ rx+=(mx-rx-20)*0.12; ry+=(my-ry-20)*0.12; ring.style.transform=`translate(${rx}px,${ry}px)`; requestAnimationFrame(animRing); })();
+
+  // Live expiry timer
+  let secs=2*3600+34*60, totalSecs=secs;
+  setInterval(()=>{
+    if(secs<=0)return; secs--;
+    const h=Math.floor(secs/3600),m=Math.floor((secs%3600)/60),s=secs%60;
+    document.getElementById('t-hr').textContent=String(h).padStart(2,'0');
+    document.getElementById('t-min').textContent=String(m).padStart(2,'0');
+    document.getElementById('t-sec').textContent=String(s).padStart(2,'0');
+    document.getElementById('timerBar').style.width=(secs/totalSecs*100)+'%';
+  },1000);
+
+  // Emotion wall
+  const msgs=[
+    '"I hadn\'t eaten in two days. When the volunteer arrived with hot food, I just broke down. This meal wasn\'t just food — it was hope." — Ravi, Chennai',
+    '"My family was surviving on biscuits. The warm meal from Zero Hunger Connect felt like someone truly saw us. We are so grateful." — Priya, Hyderabad',
+    '"Volunteering here changed me. Seeing the smiles when we deliver food makes every trip worth it. I feel empowered to do more." — Karthik, Volunteer',
+    '"Knowing there are people who care, who act — it gives me hope for our city. We can solve hunger together." — Sister Maria, NGO',
+    '"The children ran to the door when they smelled the food. In that moment, I knew every effort was worth it." — Ananya, Shelter Worker'
+  ];
+  function showEmotion(idx){
+    document.querySelectorAll('.emotion-card').forEach((c,i)=>c.classList.toggle('active',i===idx));
+    const m=document.getElementById('emotionMessage');
+    m.style.opacity='0';
+    setTimeout(()=>{ m.textContent=msgs[idx]; m.style.opacity='1'; },200);
+  }
+
+  // Modal
+  function openModal(){
+    document.getElementById('modalContent').innerHTML=`<h2>Claim this Food</h2><p>Fill in your details and we'll notify the donor to arrange pickup.</p><div class="form-group"><label class="form-label">Your Name</label><input class="form-input" type="text" placeholder="NGO / Volunteer name"></div><div class="form-group"><label class="form-label">Contact Number</label><input class="form-input" type="tel" placeholder="+91 00000 00000"></div><div class="form-group"><label class="form-label">Organisation Type</label><select class="form-select"><option>NGO</option><option>Individual Volunteer</option><option>Community Kitchen</option></select></div><button class="btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem;font-family:DM Sans,sans-serif" onclick="submitClaim()">Confirm Claim</button>`;
+    document.getElementById('claimModal').classList.add('open');
+  }
+  function closeModal(){ document.getElementById('claimModal').classList.remove('open'); }
+  function submitClaim(){
+    document.getElementById('modalContent').innerHTML=`<div class="modal-success"><img class="modal-success-img" src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=160&q=80" alt="success"><h2 style="margin-bottom:0.5rem">Food Claimed!</h2><p style="color:rgba(254,250,224,0.6);margin-bottom:1.5rem">The donor has been notified. A volunteer coordinator will contact you within 10 minutes.</p><button class="btn-primary" style="font-family:DM Sans,sans-serif" onclick="closeModal()">Done</button></div>`;
+    showToast();
+  }
+  document.getElementById('claimModal').addEventListener('click',e=>{ if(e.target===document.getElementById('claimModal'))closeModal(); });
+
+  // Toast
+  function showToast(type){
+    const t=document.getElementById('toast');
+    const txt=document.getElementById('toastText');
+    if(type==='form') txt.innerHTML='<strong>Food Listed Successfully!</strong>Alerting 12 nearby volunteers now...';
+    else txt.innerHTML='<strong>Volunteer Alert Sent!</strong>3 nearby volunteers have been notified';
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),3500);
+  }
+  function submitForm(){ showToast('form'); }
+
+  // Count-up animation on scroll
+  function animCount(el,target,dur){ let s=0; const step=target/(dur/16); const ti=setInterval(()=>{ s+=step; if(s>=target){el.textContent=Math.floor(target).toLocaleString();clearInterval(ti);return;} el.textContent=Math.floor(s).toLocaleString(); },16); }
+  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ animCount(document.getElementById('c1'),12847,1200); animCount(document.getElementById('c2'),5210,1000); animCount(document.getElementById('c3'),22490,1400); obs.disconnect(); } }); });
+  obs.observe(document.getElementById('impact'));
+</script>
+</body>
+</html>
